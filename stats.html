@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap">
 <style>body{margin:0;background:#fff;color:#111;font:18px/1.7 Tajawal,Tahoma,sans-serif}main{max-width:640px;margin:auto;padding:40px 20px}h1{font-size:34px;font-weight:800;line-height:1.3;margin:0 0 24px}
 div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #ddd;padding:14px 0}div b{font-size:44px;font-weight:800;line-height:1.1}small{display:block;color:#5d5d5b;font-size:15px}
-button{font:inherit;font-weight:700;min-height:50px;padding:6px 26px;background:#111;color:#fff;border:0;border-radius:6px;margin-top:20px;cursor:pointer}p{color:#5d5d5b;font-size:15px}</style></head><body><main>
+button{font:inherit;font-weight:700;min-height:50px;padding:6px 26px;background:#111;color:#fff;border:0;border-radius:6px;margin-top:20px;cursor:pointer}button:disabled{opacity:.45;cursor:default}p{color:#5d5d5b;font-size:15px}</style></head><body><main>
 <h1>كم واحد دخل واختبر</h1>
 <div><span>دخلوا الموقع<small>عدد الأجهزة</small></span><b id="visitors">…</b></div>
 <div><span>بدأوا اختبارًا<small>عدد الأجهزة</small></span><b id="starters">…</b></div>
@@ -13,8 +13,16 @@ button{font:inherit;font-weight:700;min-height:50px;padding:6px 26px;background:
 <button id="r">تحديث</button><p id="m"></p></main>
 <script>
 try{const c=JSON.parse(localStorage.getItem('bcge002.count')||'{}');c.skip=1;localStorage.setItem('bcge002.count',JSON.stringify(c))}catch{}
-const go=async()=>{let bad=0;await Promise.all(['visitors','starters','testers','exams'].map(async k=>{const e=document.getElementById(k);
-try{const r=await fetch('https://abacus.jasoncameron.dev/get/mohamad-albadi-bcge002/'+k,{cache:'no-store'});if(r.status===404)e.textContent=0;else if(r.ok)e.textContent=+(await r.json()).value;else throw 0}catch{bad=1;e.textContent='-'}}));
-document.getElementById('m').textContent=bad?'تعذّر جلب بعض الأرقام، جرّب بعد شوي.':'آخر تحديث '+new Date().toLocaleTimeString('ar-u-nu-latn')};
-document.getElementById('r').onclick=go;go();
+const KS=['visitors','starters','testers','exams'],$=i=>document.getElementById(i),wait=s=>new Promise(r=>setTimeout(r,s*1000));
+let last={};try{last=JSON.parse(localStorage.getItem('bcge002.stats')||'{}')}catch{}
+const draw=()=>KS.forEach(k=>$(k).textContent=last[k]??'…');
+const get=async k=>{const r=await fetch('https://abacus.jasoncameron.dev/get/mohamad-albadi-bcge002/'+k,{cache:'no-store',signal:AbortSignal.timeout(9000)});
+if(r.status===404)return 0;if(!r.ok)throw 0;return +(await r.json()).value};
+const go=async()=>{$('r').disabled=true;$('r').textContent='جارٍ التحديث…';draw();
+for(let n=0;n<6;n++){try{for(const k of KS){last[k]=await get(k);draw()}
+try{localStorage.setItem('bcge002.stats',JSON.stringify(last))}catch{}
+$('m').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-u-nu-latn');n=9}
+catch{$('m').textContent=n<5?'خدمة العدّ مشغولة، أعيد المحاولة تلقائيًا بعد ثوانٍ.':'تعذّر التحديث الآن. جرّب بعد دقيقة.';if(n<5)await wait(11)}}
+await wait(3);$('r').disabled=false;$('r').textContent='تحديث'};
+$('r').onclick=go;go();
 </script></body></html>

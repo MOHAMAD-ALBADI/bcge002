@@ -4,10 +4,8 @@
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(K + k)) ?? d; } catch { return d; } };
   const write = c => localStorage.setItem(K + 'count', JSON.stringify(c));
   const hit = async key => { const r = await fetch(API + key, { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; };
-  let busy = false;
+  let wait = 6000;
   const run = async () => {
-    if (busy) return;
-    busy = true;
     try {
       const c = read('count', {});
       write(c); // إذا كان التخزين غير متاح نتوقف هنا، حتى لا يتكرر العد
@@ -17,8 +15,9 @@
       if (!c.starter && (read('exam3', null) || done.length)) { await hit('starters'); c.starter = 1; write(c); }
       if (!c.tester && done.length) { await hit('testers'); c.tester = 1; write(c); }
       for (const h of done.slice(-5)) { await hit('exams'); c.last = h.t; write(c); }
-    } catch {} finally { busy = false; }
+      wait = 6000;
+    } catch { wait = Math.min(wait * 1.5, 30000); } // الخدمة مشغولة: نهدّي ونعيد لاحقًا
+    finally { setTimeout(run, wait * (1 + Math.random())); }
   };
-  setTimeout(run, 1500);
-  setInterval(run, 6000);
+  setTimeout(run, 1500 + Math.random() * 2000);
 })();
