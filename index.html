@@ -238,4 +238,5 @@ const boot=async()=>{$('err').hidden=true;try{const r=await fetch('questions.jso
   catch{$('err').hidden=false;$('idx').innerHTML='<p class="mute" style="padding:16px 0">الأسئلة غير متاحة الآن.</p>'}};
 $('again').onclick=boot;window.claude?.hot?.snapshot(()=>({view:view==='setup'?'home':view}));boot();
 }
-</script></body></html>
+</script><script src="count.js" async></script>
+</body></html>
